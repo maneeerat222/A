@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมฮีโร่นักบวกเลข!</title>
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+            padding-top: 50px;
+        }
+        .game-box {
+            background-color: white;
+            width: 500px;
+            margin: 0 auto;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0px 15px 25px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        h1 {
+            color: #ff6f00;
+            text-shadow: 2px 2px 4px rgba(255, 111, 0, 0.2);
+            margin-top: 0;
+        }
+        /* ส่วนของปุ่มและเมนู */
+        button {
+            font-family: 'Kanit', sans-serif;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 12px 25px;
+            margin: 10px 5px;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button:hover { transform: translateY(2px); }
+        button:active { transform: translateY(5px); box-shadow: 0 0 0 transparent !important; }
+        
+        .btn-info {
+            background-color: #03a9f4;
+            box-shadow: 0 5px 0 #0277bd;
+            font-size: 18px;
+        }
+        .btn-easy { background-color: #4caf50; box-shadow: 0 5px 0 #388e3c; }
+        .btn-medium { background-color: #ff9800; box-shadow: 0 5px 0 #f57c00; }
+        .btn-hard { background-color: #f44336; box-shadow: 0 5px 0 #d32f2f; }
+        .btn-answer { background-color: #4caf50; box-shadow: 0 5px 0 #388e3c; margin-top: 25px; }
+        
+        /* กล่องคู่มือการเล่น */
+        #manual-box {
+            display: none;
+            background: #e1f5fe;
+            border: 2px solid #03a9f4;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-size: 16px;
+            color: #01579b;
+        }
+
+        /* ส่วนแสดงผลในเกม */
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: #f1f8e9;
+            padding: 10px;
+            border-radius: 15px;
+        }
+        #time-board { color: #1976d2; }
+        #score-board { color: #d32f2f; }
+        #question {
+            font-size: 50px;
+            font-weight: bold;
+            color: #0277bd;
+            margin: 30px 0;
+            animation: popIn 0.3s ease-out;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        input[type="number"] {
+            font-family: 'Kanit', sans-serif;
+            font-size: 30px;
+            padding: 10px;
+            width: 180px;
+            text-align: center;
+            border: 4px solid #ffb300;
+            border-radius: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+        input[type="number"]:focus {
+            border-color: #ff6f00;
+            box-shadow: 0 0 10px rgba(255, 111, 0, 0.3);
+        }
+        #message {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 20px;
+            height: 35px;
+        }
+        #game-area, #summary-area { display: none; }
+        .summary-score {
+            font-size: 60px;
+            color: #d32f2f;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        #reward-box {
+            display: none;
+            background: #fff9c4;
+            border: 3px dashed #fbc02d;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 24px;
+            color: #f57f17;
+            font-weight: bold;
+            animation: popIn 0.5s ease-out;
+        }
+        .bounce { animation: bounce 1s infinite; }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-box">
+        <h1>🦸‍♂️ ฮีโร่นักบวกเลข!</h1>
+        
+        <div id="start-area">
+            <button class="btn-info" onclick="toggleManual()">📖 วิธีการเล่น</button>
+            
+            <div id="manual-box">
+                <b>📌 กติกาการเล่น:</b>
+                <ul>
+                    <li>คุณมีเวลา <b>1 นาที (60 วินาที)</b> ในการตอบคำถาม</li>
+                    <li>ตอบถูกรับ <b>+10 คะแนน</b></li>
+                    <li>ตอบผิดหัก <b>-5 คะแนน</b></li>
+                    <li>ทำคะแนนให้ถึง <b>50 คะแนน</b> เพื่อรับมงกุฎทองคำ!</li>
+                </ul>
+            </div>
+
+            <p style="font-size: 20px; color: #555; font-weight: bold;">เลือกระดับความยากเพื่อเริ่มเกม:</p>
+            <button class="btn-easy" onclick="startGame('easy')">🟢 ง่าย (1-10)</button>
+            <button class="btn-medium" onclick="startGame('medium')">🟡 ปานกลาง (1-50)</button>
+            <button class="btn-hard" onclick="startGame('hard')">🔴 ยาก (1-100)</button>
+        </div>
+
+        <div id="game-area">
+            <div class="info-bar">
+                <div id="time-board">⏳ เวลา: <span id="timer">60</span> วิ</div>
+                <div id="score-board">⭐ คะแนน: <span id="score">0</span></div>
+            </div>
+            
+            <div style="color: #888; font-weight: bold;" id="current-difficulty">โหมด: -</div>
+            <div id="question">? + ? =</div>
+            
+            <input type="number" id="answer" placeholder="ใส่คำตอบ">
+            <br>
+            <button class="btn-answer
